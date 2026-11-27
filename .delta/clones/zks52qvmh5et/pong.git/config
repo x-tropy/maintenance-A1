@@ -1,0 +1,13 @@
+[core]
+	repositoryformatversion = 0
+	filemode = false
+	bare = false
+	logallrefupdates = true
+	ignorecase = true
+	longpaths = true
+	alternateRefsCommand = : \"$@\"
+	worktree = E:\\Projects\\HighMark\\可维护性・宁波诺丁汉\\code\\pong\\.delta\\worktrees\\zks52qvmh5et\\pong
+[remote "local"]
+	url = E:\\Projects\\HighMark\\可维护性・宁波诺丁汉\\code\\pong\\.git
+	fetch = +refs/heads/*:refs/remotes/local/*
+	receivepack = git -c receive.denyCurrentBranch=updateInstead receive-pack
