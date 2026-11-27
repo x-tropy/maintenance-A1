@@ -11,7 +11,7 @@ import javax.swing.Timer;
 import javax.swing.border.LineBorder;
 
 public class PongTable extends JPanel implements ActionListener, KeyListener, Customization{
-        private ArrayList<Paddle> p = new ArrayList<Paddle>();
+        private final ArrayList<Paddle> p = new ArrayList<Paddle>();
         private Ball b = new Ball();
         private boolean p1UpPress, p1DownPress, p2UpPress, p2DownPress;
         private static boolean userRight = true;
@@ -30,6 +30,10 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         addKeyListener(this);
     }
     public void startGame(){
+        updateBounds();
+        if (!clock.isRunning()) {
+            if (p.get(0).x < 0) resetGame();
+        }
         p.get(0).setEnabled(true);
         p.get(1).setEnabled(true);
         grabFocus();
@@ -45,8 +49,13 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         repaint();
     }
     private void resetBounds(){
-        Ball.setTableBounds(3, getWidth() - 3, 3, getHeight() - 3); 
-        Paddle.setTableBounds(3, getWidth() - 3, 3, getHeight() - 3);              
+        updateBounds();
+    }
+    private void updateBounds() {
+        int right = Math.max(4, getWidth() - 3);
+        int bottom = Math.max(4, getHeight() - 3);
+        Ball.setTableBounds(3, right, 3, bottom);
+        Paddle.setTableBounds(3, right, 3, bottom);
     }
     private void resetKeys(){
         p1UpPress = false;
@@ -71,7 +80,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
         p.get(0).setSize(10, 110);
         p.get(1).setEnabled(true);
         p.get(1).y = getHeight() / 2 - 55;
-        p.get(1).x = getWidth();
+        p.get(1).x = getWidth() - p.get(1).width - 5;
         p.get(1).setSize(10, 110);
     }    
     private void resetBalls(){
@@ -99,14 +108,7 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
               }
               b.draw(canvas);
         }
-        public void keyTyped(KeyEvent e){            
-            switch (e.getKeyCode()){
-                case p1Up:      if(userLeft) {    p.get(0).moveUp();      }       break;
-                case p1Down:    if(userLeft) {    p.get(0).moveDown();    }       break;   
-                case p2Up:      if(userRight){    p.get(1).moveUp();      }       break;
-                case p2Down:    if(userRight){    p.get(1).moveDown();    }       break;                     
-            }
-        }
+        public void keyTyped(KeyEvent e){}
         public void keyReleased(KeyEvent e){
             switch(e.getKeyCode()){
                 case p1Up:      p1UpPress   = false; break;
@@ -144,13 +146,14 @@ public class PongTable extends JPanel implements ActionListener, KeyListener, Cu
             repaint();
         }
         public void ballAction(){
+            updateBounds();
             b.collisionBoundaryHorizontal();
             b.collisionPaddle(p.get(0));
             b.collisionPaddle(p.get(1));
             if (b.collidesWithBoundaryVertical()){
                 scoreSequence();
             }
-            b.move();
+            if (!b.collidesWithBoundaryVertical()) b.move();
         }
         public void scoreSequence(){
             clock.setInitialDelay(pTableTimerDelay);
